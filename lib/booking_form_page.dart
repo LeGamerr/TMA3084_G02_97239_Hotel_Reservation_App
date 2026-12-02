@@ -310,18 +310,21 @@ class _BookingFormPageState extends State<BookingFormPage> {
                                 : Colors.grey.shade300,
                           ),
                         ),
-                        child: SwitchListTile(
-                          title: const Text('Include breakfast'),
-                          subtitle: const Text('Complimentary buffet each morning'),
-                          secondary: Icon(
-                            Icons.free_breakfast,
-                            color: _breakfast
-                                ? Colors.amber.shade800
-                                : Colors.grey,
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: SwitchListTile(
+                            title: const Text('Include breakfast'),
+                            subtitle: const Text('Complimentary buffet each morning'),
+                            secondary: Icon(
+                              Icons.free_breakfast,
+                              color: _breakfast
+                                  ? Colors.amber.shade800
+                                  : Colors.grey,
+                            ),
+                            value: _breakfast,
+                            onChanged: (bool value) =>
+                                setState(() => _breakfast = value),
                           ),
-                          value: _breakfast,
-                          onChanged: (bool value) =>
-                              setState(() => _breakfast = value),
                         ),
                       ),
                     ],
