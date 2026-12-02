@@ -28,6 +28,8 @@ class _RoomListPageState extends State<RoomListPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Choose Your Room'),
@@ -35,36 +37,96 @@ class _RoomListPageState extends State<RoomListPage> {
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Check-in ${widget.checkIn}',
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            Text(
-              '${widget.guests} ${widget.guests == 1 ? 'guest' : 'guests'}',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 16),
-            ExpansionPanelList(
-              expansionCallback: (int index, bool isExpanded) {
-                setState(() => _rooms[index].isExpanded = isExpanded);
-              },
-              children: _rooms.map<ExpansionPanel>((RoomType room) {
-                return ExpansionPanel(
-                  isExpanded: room.isExpanded,
-                  canTapOnHeader: true,
-                  headerBuilder: (BuildContext context, bool isExpanded) {
-                    return ListTile(
-                      leading: Icon(room.icon),
-                      title: Text(room.name),
-                    );
-                  },
-                  body: ListTile(
-                    title: Text(room.description),
+            // Visual Change 3 + Animation 3: Animated Summary Card with Chips
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0.0, end: 1.0),
+              duration: const Duration(milliseconds: 400),
+              curve: Curves.easeOut,
+              builder: (context, value, child) {
+                return Opacity(
+                  opacity: value,
+                  child: Transform.translate(
+                    offset: Offset(0, 16 * (1 - value)),
+                    child: child,
                   ),
                 );
-              }).toList(),
+              },
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      colorScheme.primary,
+                      colorScheme.primary.withValues(alpha: 0.82),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Reservation Summary',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        Chip(
+                          avatar: const Icon(Icons.calendar_today, size: 16),
+                          label: Text('Check-in ${widget.checkIn}'),
+                        ),
+                        Chip(
+                          avatar: const Icon(Icons.people, size: 16),
+                          label: Text(
+                            '${widget.guests} ${widget.guests == 1 ? 'guest' : 'guests'}',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: ExpansionPanelList(
+                elevation: 1,
+                expandedHeaderPadding: const EdgeInsets.symmetric(vertical: 4),
+                expansionCallback: (int index, bool isExpanded) {
+                  setState(() => _rooms[index].isExpanded = isExpanded);
+                },
+                children: _rooms.map<ExpansionPanel>((RoomType room) {
+                  return ExpansionPanel(
+                    isExpanded: room.isExpanded,
+                    canTapOnHeader: true,
+                    headerBuilder: (BuildContext context, bool isExpanded) {
+                      return ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: colorScheme.primaryContainer,
+                          child: Icon(room.icon, color: colorScheme.primary),
+                        ),
+                        title: Text(
+                          room.name,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      );
+                    },
+                    body: ListTile(
+                      title: Text(room.description),
+                    ),
+                  );
+                }).toList(),
+              ),
             ),
           ],
         ),

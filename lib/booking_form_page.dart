@@ -62,7 +62,10 @@ class _BookingFormPageState extends State<BookingFormPage> {
         MaterialLocalizations.of(context).formatShortDate(_checkIn!);
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Booking saved for $guest')),
+      SnackBar(
+        content: Text('Booking saved for $guest'),
+        behavior: SnackBarBehavior.floating,
+      ),
     );
 
     Navigator.push(
@@ -79,8 +82,9 @@ class _BookingFormPageState extends State<BookingFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final errorStyle = TextStyle(
-      color: Theme.of(context).colorScheme.error,
+      color: colorScheme.error,
       fontSize: 12,
     );
 
@@ -96,77 +100,236 @@ class _BookingFormPageState extends State<BookingFormPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
-                controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Guest name',
-                  border: OutlineInputBorder(),
+              // Visual Change 2: Branded Gradient Header Banner
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      colorScheme.primary,
+                      colorScheme.primary.withValues(alpha: 0.78),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                validator: validateName,
+                child: const Row(
+                  children: [
+                    Icon(Icons.hotel_class, color: Colors.amber, size: 36),
+                    SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Borneo Grand Hotel',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          SizedBox(height: 4),
+                          Text(
+                            'Reserve your stay in seconds',
+                            style: TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
-              TextFormField(
-                controller: _phoneController,
-                keyboardType: TextInputType.phone,
-                decoration: const InputDecoration(
-                  labelText: 'Phone number',
-                  border: OutlineInputBorder(),
+
+              // Guest Details Card
+              Card(
+                elevation: 1,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
                 ),
-                validator: validatePhone,
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        'Guest Details',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.bold,
+                            ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextFormField(
+                        controller: _nameController,
+                        decoration: const InputDecoration(
+                          labelText: 'Guest name',
+                          prefixIcon: Icon(Icons.person_outline),
+                        ),
+                        validator: validateName,
+                      ),
+                      const SizedBox(height: 16),
+                      TextFormField(
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                        decoration: const InputDecoration(
+                          labelText: 'Phone number',
+                          prefixIcon: Icon(Icons.phone_outlined),
+                        ),
+                        validator: validatePhone,
+                      ),
+                      const SizedBox(height: 16),
+                      OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: _pickDate,
+                        icon: const Icon(Icons.calendar_month),
+                        label: Text(
+                          _checkIn == null
+                              ? 'Choose check-in date'
+                              : MaterialLocalizations.of(context)
+                                  .formatShortDate(_checkIn!),
+                        ),
+                      ),
+                      if (_dateError != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6, left: 12),
+                          child: Text(_dateError!, style: errorStyle),
+                        ),
+                    ],
+                  ),
+                ),
               ),
               const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: _pickDate,
-                icon: const Icon(Icons.calendar_month),
-                label: Text(
-                  _checkIn == null
-                      ? 'Choose check-in date'
-                      : MaterialLocalizations.of(context)
-                          .formatShortDate(_checkIn!),
+
+              // Stay Preferences Card
+              Card(
+                elevation: 1,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
                 ),
-              ),
-              if (_dateError != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6, left: 12),
-                  child: Text(_dateError!, style: errorStyle),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Stay Preferences',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(fontWeight: FontWeight.bold),
+                          ),
+                          // Animation 1: AnimatedSwitcher for Guest Count
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 250),
+                            transitionBuilder: (child, animation) =>
+                                ScaleTransition(
+                              scale: animation,
+                              child: child,
+                            ),
+                            child: Container(
+                              key: ValueKey<int>(_guests.round()),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: colorScheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Text(
+                                'Guests: ${_guests.round()}',
+                                style: TextStyle(
+                                  color: colorScheme.onPrimaryContainer,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      Slider(
+                        value: _guests,
+                        min: 1,
+                        max: 6,
+                        divisions: 5,
+                        label: _guests.round().toString(),
+                        onChanged: (double value) =>
+                            setState(() => _guests = value),
+                      ),
+                      const SizedBox(height: 8),
+                      SegmentedButton<RoomPreference>(
+                        segments: const [
+                          ButtonSegment(
+                            value: RoomPreference.single,
+                            label: Text('Single'),
+                            icon: Icon(Icons.single_bed),
+                          ),
+                          ButtonSegment(
+                            value: RoomPreference.double,
+                            label: Text('Double'),
+                            icon: Icon(Icons.bed),
+                          ),
+                          ButtonSegment(
+                            value: RoomPreference.family,
+                            label: Text('Family'),
+                            icon: Icon(Icons.family_restroom),
+                          ),
+                        ],
+                        selected: {_room},
+                        onSelectionChanged: (Set<RoomPreference> next) {
+                          setState(() => _room = next.first);
+                        },
+                      ),
+                      const SizedBox(height: 12),
+
+                      // Animation 2: AnimatedContainer for Breakfast Toggle
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeInOut,
+                        decoration: BoxDecoration(
+                          color: _breakfast
+                              ? Colors.amber.shade50
+                              : Colors.grey.shade100,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: _breakfast
+                                ? Colors.amber.shade700
+                                : Colors.grey.shade300,
+                          ),
+                        ),
+                        child: SwitchListTile(
+                          title: const Text('Include breakfast'),
+                          subtitle: const Text('Complimentary buffet each morning'),
+                          secondary: Icon(
+                            Icons.free_breakfast,
+                            color: _breakfast
+                                ? Colors.amber.shade800
+                                : Colors.grey,
+                          ),
+                          value: _breakfast,
+                          onChanged: (bool value) =>
+                              setState(() => _breakfast = value),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              const SizedBox(height: 16),
-              Text('Guests: ${_guests.round()}'),
-              Slider(
-                value: _guests,
-                min: 1,
-                max: 6,
-                divisions: 5,
-                label: _guests.round().toString(),
-                onChanged: (double value) => setState(() => _guests = value),
-              ),
-              const SizedBox(height: 8),
-              SegmentedButton<RoomPreference>(
-                segments: const [
-                  ButtonSegment(
-                    value: RoomPreference.single,
-                    label: Text('Single'),
-                  ),
-                  ButtonSegment(
-                    value: RoomPreference.double,
-                    label: Text('Double'),
-                  ),
-                  ButtonSegment(
-                    value: RoomPreference.family,
-                    label: Text('Family'),
-                  ),
-                ],
-                selected: {_room},
-                onSelectionChanged: (Set<RoomPreference> next) {
-                  setState(() => _room = next.first);
-                },
               ),
               const SizedBox(height: 12),
-              SwitchListTile(
-                title: const Text('Include breakfast'),
-                value: _breakfast,
-                onChanged: (bool value) => setState(() => _breakfast = value),
-              ),
+
               CheckboxListTile(
                 title: const Text('I accept the hotel policy'),
                 value: _accepted,
@@ -184,9 +347,10 @@ class _BookingFormPageState extends State<BookingFormPage> {
                   child: Text(_policyError!, style: errorStyle),
                 ),
               const SizedBox(height: 16),
-              FilledButton(
+              FilledButton.icon(
                 onPressed: _submit,
-                child: const Text('Reserve'),
+                icon: const Icon(Icons.check_circle_outline),
+                label: const Text('Reserve'),
               ),
             ],
           ),
